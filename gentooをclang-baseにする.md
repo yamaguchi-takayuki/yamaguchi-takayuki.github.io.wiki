@@ -150,7 +150,7 @@ libstdc++,libgccをリンクしないでコンパイルするには
 ```
 -stdlib=libc++ -rtlib=compiler-rt
 ```
-　　
+　
 追加しないでコンパイルした場合
 ```
 localhost ~ # clang++ -o test test.cpp 
