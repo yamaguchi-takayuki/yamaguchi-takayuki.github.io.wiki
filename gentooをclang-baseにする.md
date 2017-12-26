@@ -142,7 +142,8 @@ Calculating dependencies... done!
 
 Total: 10 packages (10 new), Size of downloads: 2,064 KiB
 ```
-それでは、インストールしましょう。  
+あとはemerge clangでインストールです。  
+  
 ## テストコンパイル
 先ほどのtest.cppをコンパイルしてみましょう  
 libstdc++,libgccをリンクしないでコンパイルするには  
@@ -208,5 +209,16 @@ ignoring nonexistent directory "/include"
 End of search list.
  "/usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/../../../../x86_64-pc-linux-gnu/bin/ld" --eh-frame-hdr -m elf_x86_64 -dynamic-linker /lib64/ld-linux-x86-64.so.2 -o test /usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/../../../../lib64/crt1.o /usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/../../../../lib64/crti.o /usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/crtbegin.o -L/usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0 -L/usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/../../../../lib64 -L/usr/lib64/llvm/5/bin/../lib64 -L/lib/../lib64 -L/usr/lib/../lib64 -L/usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/../../../../x86_64-pc-linux-gnu/lib -L/usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/../../.. -L/lib -L/usr/lib /tmp/test-a94c1f.o -lc++ -lm /usr/lib64/llvm/5/bin/../../../../lib/clang/5.0.0/lib/linux/libclang_rt.builtins-x86_64.a -lc /usr/lib64/llvm/5/bin/../../../../lib/clang/5.0.0/lib/linux/libclang_rt.builtins-x86_64.a /usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/crtend.o /usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/../../../../lib64/crtn.o
 ```
-
+最後のリンクのところには  
+```
+... /usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/crtbegin.o ... /usr/lib/gcc/x86_64-pc-linux-gnu/7.2.0/crtend.o
+```
+これらはELFバイナリの起動・終了用のバイナリで、gccに含まれます。  
+インストールしたパッケージには  
+```
+localhost ~ # equery files -f obj compiler-rt compiler-rt-sanitizers llvm-libunwind libcxxabi libcxx llvm-common llvm libomp clang-runtime clang | egrep "crt(begin|end)\.o"
+localhost ~ # 
+```
+（あらかじめgentoolkitをインストールしておいてください）  
+入っていません。  
 （続く）
