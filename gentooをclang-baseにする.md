@@ -1,4 +1,4 @@
-これは [Gentoo Advent Calendar 2017](https://adventar.org/calendars/2532#list-2017-12-16) の3日目のエントリーです。  
+これは [Gentoo Advent Calendar 2017](https://adventar.org/calendars/2532#list-2017-12-16) の23日目のエントリーです。  
 …って言いたいんですが、3日も遅刻してしまいました。  
 (クリスマスも終わってるし… OTL)
 
