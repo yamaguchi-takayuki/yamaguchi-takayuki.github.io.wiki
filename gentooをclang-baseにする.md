@@ -215,10 +215,77 @@ End of search list.
 ```
 これらはELFバイナリの起動・終了用のバイナリで、gccに含まれます。  
 インストールしたパッケージには  
+（あらかじめgentoolkitをインストールしておいてください）  
 ```
 localhost ~ # equery files -f obj compiler-rt compiler-rt-sanitizers llvm-libunwind libcxxabi libcxx llvm-common llvm libomp clang-runtime clang | egrep "crt(begin|end)\.o"
 localhost ~ # 
 ```
-（あらかじめgentoolkitをインストールしておいてください）  
 入っていません。  
-（続く）
+
+いろいろとググってみると[こんな話](https://reviews.llvm.org/D28791)が  
+少なくとも、clang（というかllvm）で用意はされていないよう...
+```
+…On other systems like Darwin where crtbegin.o and crtend.o are not used at all or NetBSD or OpenBSD where crtbegin.o and crtend.o are supplied by the C library these aren't needed which is why restricted this component to Linux for now.
+```
+で、NetBSDやOpenBSDでは、C libraryで用意されているみたいです。  
+  
+さて、困りました  
+linuxの場合では、自前で用意しなければならなそう。  
+どうしたものかと探してみると...  おぉ、さすがgentoo  
+  
+[パッケージが用意されてる！！](https://packages.gentoo.org/packages/sys-libs/netbsd-csu)  
+
+ソースはNetBSDのものらしいです。    
+これを使いましょう  
+```
+localhost ~ # emerge -ptDvv netbsd-csu
+
+These are the packages that would be merged, in reverse order:
+
+Calculating dependencies... done!
+[ebuild  N     ] sys-libs/netbsd-csu-7.1::gentoo  0 KiB
+[ebuild  N     ]  virtual/pmake-1::gentoo  0 KiB
+[ebuild  N     ]   sys-devel/bmake-20170812::gentoo  0 KiB
+
+Total: 3 packages (3 new), Size of downloads: 0 KiB
+```
+bmakeとは、NetBSD makeで、NetBSDのpkgsrcをビルドするのに用いられるそうです。  
+(NetBSDのソースなので、これが必要)  
+```
+localhost ~ # emerge -tDvv netbsd-csu
+
+These are the packages that would be merged, in reverse order:
+
+Calculating dependencies... done!
+[ebuild  N     ] sys-libs/netbsd-csu-7.1::gentoo  0 KiB
+[ebuild  N     ]  virtual/pmake-1::gentoo  0 KiB
+[ebuild  N     ]   sys-devel/bmake-20170812::gentoo  0 KiB
+
+Total: 3 packages (3 new), Size of downloads: 0 KiB
+
+…
+
+>>> Installing (3 of 3) sys-libs/netbsd-csu-7.1::gentoo
+ * checking 6 files for package collisions
+>>> Merging sys-libs/netbsd-csu-7.1 to /
+--- /usr/
+--- /usr/share/
+--- /usr/share/doc/
+>>> /usr/share/doc/netbsd-csu-7.1/
+>>> /usr/share/doc/netbsd-csu-7.1/README.bz2
+--- /usr/lib64/
+>>> /usr/lib64/crtend.o
+>>> /usr/lib64/crtbeginS.o
+>>> /usr/lib64/crtbegin.o
+>>> /usr/lib64/crtendS.o -> crtend.o
+>>> /usr/lib64/crtbeginT.o -> crtbegin.o
+>>> sys-libs/netbsd-csu-7.1 merged.
+>>> Regenerating /etc/ld.so.cache...
+
+>>> Recording sys-libs/netbsd-csu in "world" favorites file...
+>>> Auto-cleaning packages...
+
+>>> No outdated packages were found on your system.
+
+ * GNU info directory index is up-to-date.
+```
