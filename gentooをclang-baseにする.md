@@ -145,6 +145,7 @@ Total: 10 packages (10 new), Size of downloads: 2,064 KiB
 あとはemerge clangでインストールです。  
   
 ## テストコンパイル
+### コンパイル
 先ほどのtest.cppをコンパイルしてみましょう  
 libstdc++,libgccをリンクしないでコンパイルするには  
 コンパイルオプションに以下のものを追加いたします  
@@ -229,14 +230,16 @@ localhost ~ #
 ```
 で、NetBSDやOpenBSDでは、C libraryで用意されているみたいです。  
   
+### csu （C Start Up?） インストール
 さて、困りました  
 linuxの場合では、自前で用意しなければならなそう。  
 どうしたものかと探してみると...  おぉ、さすがgentoo  
   
 [パッケージが用意されてる！！](https://packages.gentoo.org/packages/sys-libs/netbsd-csu)  
-
-ソースはNetBSDのものらしいです。    
-これを使いましょう  
+  
+で、csuって何？ってことで調べてみましたが、あまり明確な説明は見つからず（C StartUp じゃないかという説明はあるけど、はっきりしない）  
+  
+ともかく、このパッケージでcrtbegin.o、crtend.oがインストールできるので、これを使いましょう  
 ```
 localhost ~ # emerge -ptDvv netbsd-csu
 
@@ -250,7 +253,7 @@ Calculating dependencies... done!
 Total: 3 packages (3 new), Size of downloads: 0 KiB
 ```
 bmakeとは、NetBSD makeで、NetBSDのpkgsrcをビルドするのに用いられるそうです。  
-(NetBSDのソースなので、これが必要)  
+(NetBSDのソースなので、これが必要みたい)  
 ```
 localhost ~ # emerge -tDvv netbsd-csu
 
